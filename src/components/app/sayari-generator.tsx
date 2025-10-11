@@ -2,7 +2,7 @@
 
 import { useState, useRef, ChangeEvent } from 'react';
 import Image from 'next/image';
-import { UploadCloud, Edit, Share2, Save, X, Loader2, RefreshCw, Heart, Zap, Smile } from 'lucide-react';
+import { UploadCloud, Edit, Share2, Save, X, Loader2, RefreshCw, Heart, Zap, Smile, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -13,12 +13,13 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
-type SayariStyle = 'love' | 'emotional' | 'motivational';
+type SayariStyle = 'love' | 'emotional' | 'motivational' | 'best friend';
 
 const styleOptions: { name: SayariStyle; icon: React.ElementType }[] = [
   { name: 'love', icon: Heart },
   { name: 'emotional', icon: Smile },
   { name: 'motivational', icon: Zap },
+  { name: 'best friend', icon: Users },
 ];
 
 export function SayariGenerator() {

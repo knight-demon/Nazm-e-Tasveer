@@ -19,7 +19,7 @@ const GenerateSayariFromImageInputSchema = z.object({
     ),
   style: z
     .string()
-    .describe('The style of the sayari to generate (e.g., love, emotional, motivational).'),
+    .describe('The style of the sayari to generate (e.g., love, emotional, motivational, best friend).'),
 });
 export type GenerateSayariFromImageInput = z.infer<
   typeof GenerateSayariFromImageInputSchema
