@@ -15,7 +15,8 @@ const GenerateSayariFromImageInputSchema = z.object({
   photoDataUri: z
     .string()
     .describe(
-      'A photo to inspire the sayari, as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.'    ),
+      "A photo to inspire the sayari, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+    ),
 });
 export type GenerateSayariFromImageInput = z.infer<
   typeof GenerateSayariFromImageInputSchema
@@ -38,7 +39,7 @@ const prompt = ai.definePrompt({
   name: 'generateSayariFromImagePrompt',
   input: {schema: GenerateSayariFromImageInputSchema},
   output: {schema: GenerateSayariFromImageOutputSchema},
-  prompt: `You are an expert Urdu poet. You will generate a short sayari that
+  prompt: `You are an expert Hinglish poet. You will generate a short sayari in Hinglish (a mix of Hindi and English) that
 is inspired by the contents of the image provided.  The sayari should evoke the
 emotions and themes present in the image.
 
