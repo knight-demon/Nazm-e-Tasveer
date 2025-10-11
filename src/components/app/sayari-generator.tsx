@@ -2,7 +2,7 @@
 
 import { useState, useRef, ChangeEvent } from 'react';
 import Image from 'next/image';
-import { UploadCloud, Edit, Share2, Save, X, Loader2, RefreshCw } from 'lucide-react';
+import { UploadCloud, Edit, Share2, Save, X, Loader2, RefreshCw, Heart, Zap, Smile } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -11,6 +11,15 @@ import { generateSayariAction } from '@/app/actions';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
+
+type SayariStyle = 'love' | 'emotional' | 'motivational';
+
+const styleOptions: { name: SayariStyle; icon: React.ElementType }[] = [
+  { name: 'love', icon: Heart },
+  { name: 'emotional', icon: Smile },
+  { name: 'motivational', icon: Zap },
+];
 
 export function SayariGenerator() {
   const [imagePreview, setImagePreview] = useState<string | null>(PlaceHolderImages[0]?.imageUrl || null);
@@ -19,17 +28,18 @@ export function SayariGenerator() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
+  const [style, setStyle] = useState<SayariStyle>('emotional');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
-  const handleGenerate = async (imageDataUri: string) => {
+  const handleGenerate = async (imageDataUri: string, selectedStyle: SayariStyle) => {
     setSayari(null);
     setError(null);
     setIsEditing(false);
     setIsLoading(true);
 
     try {
-      const result = await generateSayariAction(imageDataUri);
+      const result = await generateSayariAction(imageDataUri, selectedStyle);
       if (result.error) {
         throw new Error(result.error);
       }
@@ -60,14 +70,14 @@ export function SayariGenerator() {
     reader.onloadend = async () => {
       const imageDataUri = reader.result as string;
       setImagePreview(imageDataUri);
-      await handleGenerate(imageDataUri);
+      await handleGenerate(imageDataUri, style);
     };
     reader.readAsDataURL(file);
   };
 
   const handleRecreate = async () => {
     if (!imagePreview) return;
-    await handleGenerate(imagePreview);
+    await handleGenerate(imagePreview, style);
   };
 
   const handleShare = async () => {
@@ -99,6 +109,13 @@ export function SayariGenerator() {
         description: "Your changes have been saved.",
     });
   }
+
+  const handleStyleChange = (newStyle: SayariStyle) => {
+    setStyle(newStyle);
+    if (imagePreview && !isLoading) {
+      handleGenerate(imagePreview, newStyle);
+    }
+  };
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
@@ -143,7 +160,27 @@ export function SayariGenerator() {
       <div className="w-full">
         <Card className="min-h-[30rem] shadow-lg flex flex-col">
           <CardHeader>
-            <CardTitle className="font-headline text-2xl">Generated Sayari</CardTitle>
+             <div className="flex justify-between items-center">
+              <CardTitle className="font-headline text-2xl">Generated Sayari</CardTitle>
+            </div>
+            <div className="flex flex-wrap gap-2 pt-2">
+              {styleOptions.map(({ name, icon: Icon }) => (
+                <Button
+                  key={name}
+                  variant={style === name ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => handleStyleChange(name)}
+                  disabled={isLoading}
+                  className={cn(
+                    "capitalize transition-all",
+                    style === name && "ring-2 ring-primary ring-offset-2"
+                  )}
+                >
+                  <Icon className="mr-2 h-4 w-4" />
+                  {name}
+                </Button>
+              ))}
+            </div>
           </CardHeader>
           <CardContent className="space-y-4 flex-1">
             {isLoading && (

@@ -8,14 +8,15 @@ import {
 type ActionResult = GenerateSayariFromImageOutput & { error?: string };
 
 export async function generateSayariAction(
-  photoDataUri: string
+  photoDataUri: string,
+  style: string,
 ): Promise<ActionResult> {
   if (!photoDataUri) {
     return { sayari: '', error: 'No image data provided.' };
   }
 
   try {
-    const result = await generateSayariFromImage({ photoDataUri });
+    const result = await generateSayariFromImage({ photoDataUri, style });
     if (!result.sayari) {
       return { sayari: '', error: 'The AI was unable to generate a sayari for this image. Please try another one.' };
     }
