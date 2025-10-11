@@ -2,7 +2,7 @@
 
 import { useState, useRef, ChangeEvent } from 'react';
 import Image from 'next/image';
-import { UploadCloud, Edit, Share2, Save, X, Loader2 } from 'lucide-react';
+import { UploadCloud, Edit, Share2, Save, X, Loader2, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -22,44 +22,52 @@ export function SayariGenerator() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
-  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
+  const handleGenerate = async (imageDataUri: string) => {
     setSayari(null);
     setError(null);
     setIsEditing(false);
     setIsLoading(true);
 
+    try {
+      const result = await generateSayariAction(imageDataUri);
+      if (result.error) {
+        throw new Error(result.error);
+      }
+      if (result.sayari) {
+        setSayari(result.sayari);
+        setEditedSayari(result.sayari);
+      } else {
+        throw new Error('AI returned an empty response.');
+      }
+    } catch (e: any) {
+      const errorMessage = e.message || 'An unexpected error occurred.';
+      setError(errorMessage);
+      toast({
+        variant: 'destructive',
+        title: 'Generation Failed',
+        description: errorMessage,
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
     const reader = new FileReader();
     reader.onloadend = async () => {
       const imageDataUri = reader.result as string;
       setImagePreview(imageDataUri);
-
-      try {
-        const result = await generateSayariAction(imageDataUri);
-        if (result.error) {
-          throw new Error(result.error);
-        }
-        if (result.sayari) {
-          setSayari(result.sayari);
-          setEditedSayari(result.sayari);
-        } else {
-          throw new Error('AI returned an empty response.');
-        }
-      } catch (e: any) {
-        const errorMessage = e.message || 'An unexpected error occurred.';
-        setError(errorMessage);
-        toast({
-          variant: "destructive",
-          title: "Generation Failed",
-          description: errorMessage,
-        });
-      } finally {
-        setIsLoading(false);
-      }
+      await handleGenerate(imageDataUri);
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleRecreate = async () => {
+    if (!imagePreview) return;
+    await handleGenerate(imagePreview);
   };
 
   const handleShare = async () => {
@@ -76,8 +84,8 @@ export function SayariGenerator() {
     } else {
       navigator.clipboard.writeText(textToShare).then(() => {
         toast({
-          title: "Copied to clipboard!",
-          description: "Sayari has been copied.",
+          title: 'Copied to clipboard!',
+          description: 'Sayari has been copied.',
         });
       });
     }
@@ -118,8 +126,8 @@ export function SayariGenerator() {
         </CardContent>
         <CardFooter>
           <Button onClick={() => fileInputRef.current?.click()} className="w-full" variant="outline" disabled={isLoading}>
-            {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <UploadCloud className="mr-2 h-4 w-4" />}
-            {isLoading ? 'Generating...' : 'Upload New Image'}
+            {isLoading && imagePreview ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <UploadCloud className="mr-2 h-4 w-4" />}
+            {isLoading && imagePreview ? 'Generating...' : 'Upload New Image'}
           </Button>
           <input
             type="file"
@@ -187,6 +195,9 @@ export function SayariGenerator() {
                 </>
               ) : (
                 <>
+                  <Button variant="outline" onClick={handleRecreate} disabled={isLoading}>
+                    <RefreshCw className="mr-2 h-4 w-4" /> Recreate
+                  </Button>
                   <Button variant="outline" onClick={() => setIsEditing(true)}>
                     <Edit className="mr-2 h-4 w-4" /> Edit
                   </Button>
