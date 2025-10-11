@@ -89,8 +89,11 @@ export function SayariGenerator() {
           title: 'Nazm-e-Tasveer',
           text: textToShare,
         });
-      } catch (error) {
-        console.error('Error sharing:', error);
+      } catch (error: any) {
+        // Don't show an error if the user cancels the share dialog
+        if (error.name !== 'AbortError') {
+          console.error('Error sharing:', error);
+        }
       }
     } else {
       navigator.clipboard.writeText(textToShare).then(() => {
