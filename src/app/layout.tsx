@@ -30,7 +30,7 @@ export default function RootLayout({
                   </a>
                   <nav className="flex items-center gap-4 text-sm ml-auto">
                     <a
-                      href="https://github.com/your-username/Nazm-e-Tasveer"
+                      href="https://github.com/knight-demon/Nazm-e-Tasveer"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-foreground/60 transition-colors hover:text-foreground"
